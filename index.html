@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VEINTICINCO</title>
+<style>
+  :root{
+    --bg:#08080a; --bg-elev:#0e0e11;
+    --line:#1c1c21; --line-soft:#141418;
+    --ink:#f2f0ec; --ink-dim:#8a8880; --ink-faint:#4a4945;
+    --accent:#e8e2d4;
+    --blue:#8ec5e8; --blue-dim:#5b8fae; --blue-soft:rgba(142,197,232,.13);
+    --sel-line:rgba(142,197,232,.55); --sel-fill:rgba(142,197,232,.05);
+    --gold:linear-gradient(135deg,#f7dc93 0%,#d9ab4a 45%,#a8791f 100%);
+    --gold-ink:#e0b45c;
+    --silver:linear-gradient(135deg,#f2f2f4 0%,#b9bbc2 45%,#7f8189 100%);
+    --bronze:linear-gradient(135deg,#e8b489 0%,#c07f4a 45%,#83502a 100%);
+    --ease:cubic-bezier(.22,.61,.36,1);
+    --ease-out:cubic-bezier(.16,1,.3,1);
+    --flip:cubic-bezier(.45,.05,.15,1);
+    --serif:ui-serif,"Iowan Old Style",Georgia,"Times New Roman",serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;min-height:100vh;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(120% 80% at 50% -10%, rgba(142,197,232,.055), transparent 62%)}
+  ::selection{background:var(--blue);color:var(--bg)}
+  .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;
+    padding:clamp(28px,6vh,72px) clamp(20px,5vw,40px) 168px}
+
+  /* ── cabecera ─────────────────────────────────────── */
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .brand{font-family:var(--serif);font-size:clamp(30px,5.2vw,46px);
+    font-weight:400;letter-spacing:.10em;line-height:1}
+  .by{margin-top:11px;font-family:var(--mono);font-size:11px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+  .by b{color:var(--blue);font-weight:400;letter-spacing:.10em}
+  .tagline{margin-top:15px;color:var(--ink-dim);font-size:13.5px;letter-spacing:.02em;max-width:42ch}
+  .badge{display:flex;align-items:center;gap:9px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-faint)}
+  .badge b{color:var(--blue);font-weight:400;font-variant-numeric:tabular-nums}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);
+    box-shadow:0 0 10px var(--blue-soft);animation:breathe 3.4s var(--ease) infinite}
+  @keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
+
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  .btn{border:1px solid var(--line);border-radius:999px;padding:8px 16px;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-dim);
+    transition:color .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease),transform .18s var(--ease)}
+  .btn:hover{color:var(--blue);border-color:var(--blue-dim);background:rgba(142,197,232,.04)}
+  .btn:active{transform:scale(.97)}
+
+  /* ── panel de composición ─────────────────────────── */
+  .compo{margin:36px 0 0}
+  .stats{display:flex;gap:26px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--ink-faint)}
+  .stats b{color:var(--ink);font-weight:400;font-variant-numeric:tabular-nums}
+  .stats .hl b{color:var(--blue)}
+
+  .spectrum{display:flex;height:7px;margin:16px 0 14px;gap:1px;background:var(--line-soft)}
+  .seg{transition:opacity .45s var(--ease),transform .45s var(--ease-out),filter .45s var(--ease);
+    transform-origin:bottom;opacity:.82;cursor:pointer}
+  .seg:hover{opacity:1;transform:scaleY(1.7);filter:brightness(1.15)}
+  .spectrum.filtered .seg{opacity:.22}
+  .spectrum.filtered .seg.act{opacity:1;transform:scaleY(1.7);filter:brightness(1.15)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px}
+  .lg{display:flex;align-items:center;gap:7px;cursor:pointer;
+    font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--ink-faint);
+    transition:color .35s var(--ease),opacity .35s var(--ease),filter .35s var(--ease)}
+  .lg:hover{color:var(--ink-dim)}
+  .lg.act{color:var(--ink);filter:brightness(1.15)}
+  .legend.filtered .lg:not(.act){opacity:.32}
+  .lg i{width:6px;height:6px;border-radius:50%;flex:none}
+  .lg span{font-variant-numeric:tabular-nums;color:var(--ink-faint);opacity:.7}
+
+  /* ── rejilla ──────────────────────────────────────── */
+  .grid{margin-top:30px;display:grid;grid-template-columns:repeat(5,1fr);
+    gap:1px;background:var(--line-soft);border:1px solid var(--line-soft)}
+  @media(max-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:520px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+  .cell{position:relative;aspect-ratio:1;perspective:900px;cursor:pointer;
+    opacity:0;transform:translateY(10px);animation:in .8s var(--ease-out) forwards;
+    -webkit-tap-highlight-color:transparent;
+    transition:filter .45s var(--ease)}
+  @keyframes in{to{opacity:1;transform:none}}
+  .grid.filtered .cell{filter:grayscale(1) brightness(.42)}
+  .grid.filtered .cell.act{filter:brightness(1.15)}
+  .grid.filtered .cell.act .front{box-shadow:inset 0 0 0 1px rgba(142,197,232,.28)}
+
+  /* marco de seleccionado, azul claro tenue, visible en ambas caras */
+  .cell.sel::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+    box-shadow:inset 0 0 0 1px var(--sel-line);background:var(--sel-fill);
+    animation:selIn .45s var(--ease-out)}
+  @keyframes selIn{from{opacity:0}to{opacity:1}}
+
+  .flip{position:absolute;inset:0;transform-style:preserve-3d;
+    transition:transform .72s var(--flip)}
+  .cell.flipped .flip{transform:rotateY(180deg)}
+
+  .face{position:absolute;inset:0;background:var(--bg);
+    -webkit-backface-visibility:hidden;backface-visibility:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:7px;padding:9px;text-align:center;overflow:hidden;
+    transition:background .5s var(--ease)}
+  .back{transform:rotateY(180deg)}
+  .cell:hover .face{background:var(--bg-elev)}
+
+  .num{font-family:var(--serif);font-size:clamp(19px,2.6vw,25px);letter-spacing:.04em;
+    color:var(--ink-faint);font-variant-numeric:tabular-nums;transition:color .5s var(--ease)}
+  .cell.owned .num,.cell.sel .num{color:var(--ink)}
+  .cell.next .num{color:var(--ink-dim)}
+  .cdot{width:5px;height:5px;border-radius:50%;opacity:.65;transition:opacity .5s var(--ease)}
+  .cell.owned .cdot{opacity:1}
+
+  .mark{width:14px;height:14px;flex:none}
+  .mark svg{width:14px;height:14px;fill:none;stroke-width:1.3;
+    stroke-linecap:round;stroke-linejoin:round;stroke:var(--ink-faint);display:block}
+  .mark .tick{display:none;stroke:var(--blue)}
+  .cell.owned .mark .pad{display:none}
+  .cell.owned .mark .tick{display:block}
+  .cell.free .mark{visibility:hidden}
+  .cell.free.owned .mark{visibility:visible}
+
+  /* halo respirando del consejo actual */
+  .cell.next .front::after{content:"";position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(142,197,232,.20);
+    animation:breathe 3.4s var(--ease) infinite}
+  .cell.next .front{background:var(--bg-elev)}
+
+  .glyph{width:29px;height:29px;stroke-width:1.1;fill:none;
+    stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .cat{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;
+    text-transform:uppercase;line-height:1.35;max-width:100%;word-break:break-word}
+  .back .price{font-family:var(--serif);font-size:16px;color:var(--ink);
+    font-variant-numeric:tabular-nums}
+  .back .ok{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--blue)}
+  .qmark{position:absolute;top:7px;left:8px;font-family:var(--mono);font-size:9px;
+    letter-spacing:.06em;color:var(--blue);opacity:.9}
+
+  /* el numero se recoge en la esquina superior derecha al voltear */
+  .idx{position:absolute;top:5px;right:8px;z-index:5;pointer-events:none;
+    font-family:var(--mono);font-size:8.5px;letter-spacing:.10em;
+    color:var(--blue-dim);font-variant-numeric:tabular-nums;
+    opacity:0;transform:translateY(-3px);
+    transition:opacity .34s var(--ease),transform .46s var(--ease-out)}
+  .cell.flipped .idx{opacity:1;transform:none;transition-delay:.30s}
+  .cell.metal .idx{color:#0a0a0c}
+  .cell.coding .idx{opacity:0;transition-delay:0s}
+
+  .cell.metal::before{content:"";position:absolute;top:0;right:0;width:32px;height:32px;
+    clip-path:polygon(100% 0,100% 100%,0 0);z-index:3;pointer-events:none;
+    opacity:.92;transition:opacity .4s var(--ease)}
+  .cell.metal:hover::before{opacity:1}
+  .cell.bronze::before{background:var(--bronze)}
+  .cell.silver::before{background:var(--silver)}
+  .cell.gold::before{background:var(--gold)}
+
+  /* ── recuadro de clave ────────────────────────────── */
+  .codebox{position:absolute;inset:0;z-index:7;display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:9px;
+    padding:11px;background:var(--bg);border:1px solid var(--blue)}
+  .cell.coding .codebox{display:flex}
+  .codebox .k{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--blue-dim)}
+  .codebox input{width:100%;background:transparent;border:none;
+    border-bottom:1px solid var(--line);outline:none;padding:5px 2px;
+    font-family:var(--mono);font-size:10px;color:var(--ink);text-align:center}
+  .codebox input:focus{border-bottom-color:var(--blue-dim)}
+  .codebox input::placeholder{color:var(--ink-faint);letter-spacing:.12em;font-size:9px}
+  .codebox .h{font-family:var(--mono);font-size:8px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink-faint)}
+  .cell.shake .codebox{animation:shake .42s var(--ease)}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)}
+    40%{transform:translateX(5px)}   60%{transform:translateX(-3px)}
+    80%{transform:translateX(3px)}}
+
+  /* ── animación de completado ──────────────────────── */
+  .done{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none;opacity:0;
+    display:flex;align-items:center;justify-content:center;background:rgba(142,197,232,.09)}
+  .done b{font-family:var(--mono);font-size:8.5px;letter-spacing:.20em;
+    text-transform:uppercase;color:var(--blue);font-weight:400}
+  .done i{position:absolute;width:12px;height:12px;border-radius:50%;
+    border:1px solid var(--blue);opacity:0}
+  .cell.celebrate{z-index:9}
+  .cell.celebrate .done{animation:doneIn 1.7s var(--ease-out) forwards}
+  .cell.celebrate .done i{animation:doneRing 1.15s var(--ease-out) forwards}
+  .cell.celebrate .face{animation:cellGlow 1.7s var(--ease)}
+  @keyframes doneIn{
+    0%{opacity:0;transform:scale(.86)} 16%{opacity:1;transform:scale(1)}
+    72%{opacity:1;transform:scale(1)}  100%{opacity:0;transform:scale(1.05)}}
+  @keyframes doneRing{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(12)}}
+  @keyframes cellGlow{
+    0%,100%{box-shadow:none}
+    18%{box-shadow:inset 0 0 0 1px var(--blue)}
+    72%{box-shadow:inset 0 0 0 1px rgba(142,197,232,.45)}}
+
+  /* ── panel de lectura ─────────────────────────────── */
+  .reader{border:1px solid var(--line);border-top:none;background:var(--bg-elev);
+    max-height:0;opacity:0;overflow:hidden;
+    transition:max-height .8s var(--ease-out),opacity .55s var(--ease),padding .8s var(--ease-out);
+    padding:0 clamp(20px,4vw,34px)}
+  .reader.on{max-height:460px;opacity:1;padding:28px clamp(20px,4vw,34px) 30px}
+  .reader .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--blue-dim);margin-bottom:12px}
+  .reader h3{font-family:var(--serif);font-weight:400;font-size:21px;margin-bottom:10px}
+  .reader p{color:var(--ink-dim);font-size:14.5px;line-height:1.72;max-width:66ch}
+
+  /* ── barra bajo la rejilla ────────────────────────── */
+  .gridfoot{display:flex;justify-content:space-between;align-items:center;
+    gap:16px;flex-wrap:wrap;margin-top:16px}
+  .hint{font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink-faint)}
+  .hint b{color:var(--blue-dim);font-weight:400}
+  .togs{display:flex;align-items:center;gap:10px}
+  .tog{display:flex;align-items:center;gap:9px;border:1px solid var(--line);
+    border-radius:999px;padding:7px 14px;font-family:var(--mono);font-size:9.5px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);
+    transition:color .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease)}
+  .tog i{width:17px;height:9px;border-radius:999px;background:var(--line);
+    position:relative;flex:none;transition:background .35s var(--ease)}
+  .tog i::after{content:"";position:absolute;top:1px;left:1px;width:7px;height:7px;
+    border-radius:50%;background:var(--ink-faint);
+    transition:transform .35s var(--ease),background .35s var(--ease)}
+  .tog:hover{color:var(--ink-dim);border-color:#2c2c33}
+  .tog.on{color:var(--blue);border-color:var(--blue-dim);background:rgba(142,197,232,.05)}
+  .tog.on i{background:rgba(142,197,232,.28)}
+  .tog.on i::after{transform:translateX(8px);background:var(--blue)}
+  .mini{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-faint);padding:7px 2px;display:none;
+    transition:color .3s var(--ease)}
+  .mini:hover{color:var(--blue)}
+  .mini.on{display:inline-block}
+
+  /* ── niveles ──────────────────────────────────────── */
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);margin-top:32px}
+  .tier{background:var(--bg);padding:20px 18px}
+  .tier .chip{display:inline-block;width:26px;height:3px;border-radius:2px;margin-bottom:12px}
+  .tier h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;font-weight:400;color:var(--ink-dim);margin-bottom:7px}
+  .tier .qn{color:var(--blue)}
+  .tier p{font-size:12.5px;color:var(--ink-faint);line-height:1.65}
+
+  .incl{margin-top:1px;background:var(--bg);border:1px solid var(--line-soft);border-top:none;
+    padding:18px;display:flex;gap:12px;align-items:flex-start}
+  .incl .q{font-family:var(--serif);font-size:22px;color:var(--blue);line-height:1;flex:none}
+  .incl p{font-size:12.5px;color:var(--ink-faint);line-height:1.7}
+  .incl b{color:var(--blue);font-weight:400}
+
+  /* ── qué pasa si consigo las 25 ───────────────────── */
+  .reward{margin-top:1px;background:var(--bg);border:1px solid var(--line-soft);border-top:none;
+    padding:18px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;
+    transition:background .4s var(--ease)}
+  .reward:hover{background:#0c0b09}
+  .reward .q{font-family:var(--serif);font-size:22px;color:var(--gold-ink);line-height:1;
+    flex:none;transition:transform .5s var(--ease-out)}
+  .reward.open .q{transform:rotate(180deg)}
+  .reward .bd{flex:1}
+  .reward h5{font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;
+    font-weight:400;color:var(--gold-ink);margin-bottom:7px}
+  .reward p{font-size:12.5px;color:var(--ink-faint);line-height:1.7}
+  .reward b{color:var(--gold-ink);font-weight:400}
+  .reward .more{max-height:0;opacity:0;overflow:hidden;
+    transition:max-height .75s var(--ease-out),opacity .5s var(--ease),margin .6s var(--ease-out)}
+  .reward.open .more{max-height:420px;opacity:1;margin-top:12px}
+  .reward .more p + p{margin-top:10px}
+
+  /* ── tarjeta dorada ───────────────────────────────── */
+  .golden{display:none;position:relative;overflow:hidden;margin-top:1px;
+    border:1px solid #7d6122;border-top:none;
+    background:linear-gradient(150deg, rgba(247,220,147,.075), rgba(168,121,31,.03) 60%, transparent);
+    padding:28px clamp(20px,4vw,32px)}
+  .golden.on{display:block;animation:goldIn 1.2s var(--ease-out)}
+  @keyframes goldIn{
+    0%{opacity:0;transform:translateY(14px)}
+    100%{opacity:1;transform:none}}
+  .golden::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold)}
+  .golden .k{font-family:var(--mono);font-size:10px;letter-spacing:.20em;
+    text-transform:uppercase;color:var(--gold-ink)}
+  .golden h4{font-family:var(--serif);font-weight:400;font-size:clamp(20px,3.4vw,26px);
+    margin:11px 0 6px;color:var(--ink)}
+  .golden .sub{font-size:12.5px;color:var(--ink-dim);line-height:1.7;max-width:62ch}
+  .golden .code{margin:20px 0 16px;padding:18px 14px;text-align:center;
+    border:1px dashed rgba(217,171,74,.45);background:rgba(247,220,147,.04);
+    font-family:var(--mono);font-size:clamp(11px,2.4vw,15px);letter-spacing:.14em;
+    color:var(--gold-ink);word-break:break-word;line-height:1.7}
+  .golden .cp{display:inline-block;padding:9px 22px;border:1px solid rgba(217,171,74,.55);
+    border-radius:999px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--gold-ink);
+    transition:background .3s var(--ease),color .3s var(--ease)}
+  .golden .cp:hover{background:rgba(217,171,74,.14);color:var(--ink)}
+  .golden .fine{margin-top:14px;font-size:11.5px;color:var(--ink-faint);line-height:1.7;max-width:62ch}
+
+  /* canjeo del código especial */
+  .redeem{margin-top:1px;background:var(--bg);border:1px solid var(--line-soft);border-top:none;
+    padding:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .redeem .lb{font-family:var(--mono);font-size:10px;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--gold-ink);flex:none}
+  .redeem input{flex:1;min-width:200px;background:transparent;
+    border:none;border-bottom:1px solid rgba(217,171,74,.30);outline:none;padding:8px 2px;
+    font-family:var(--mono);font-size:11px;color:var(--ink)}
+  .redeem input:focus{border-bottom-color:var(--gold-ink)}
+  .redeem input::placeholder{color:var(--ink-faint);letter-spacing:.10em;font-size:10px}
+  .redeem button{flex:none;padding:9px 20px;border:1px solid rgba(217,171,74,.55);
+    border-radius:999px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--gold-ink);
+    transition:background .3s var(--ease),color .3s var(--ease)}
+  .redeem button:hover{background:rgba(217,171,74,.14);color:var(--ink)}
+  .redeem.bad input{animation:shake .42s var(--ease)}
+
+  /* certificado a pantalla completa */
+  .certveil{position:fixed;inset:0;z-index:60;background:rgba(4,4,6,.86);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    opacity:0;pointer-events:none;transition:opacity .6s var(--ease);
+    display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+  .certveil.on{opacity:1;pointer-events:auto}
+  .certbox{width:min(760px,100%);text-align:center;
+    transform:translateY(18px) scale(.97);transition:transform .8s var(--ease-out)}
+  .certveil.on .certbox{transform:none}
+  .certbox canvas{width:100%;height:auto;display:block;
+    box-shadow:0 24px 70px rgba(0,0,0,.65), 0 0 0 1px rgba(217,171,74,.35)}
+  .certbox .thanks{margin-top:22px;font-family:var(--serif);font-size:19px;color:var(--ink)}
+  .certbox .sub2{margin-top:8px;font-size:12.5px;color:var(--ink-dim);line-height:1.7;
+    max-width:56ch;margin-left:auto;margin-right:auto}
+  .certbox .row2{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+
+  .goldveil{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:0;
+    background:radial-gradient(58% 46% at 50% 46%, rgba(247,220,147,.20), transparent 72%)}
+  .goldveil.on{animation:goldFlash 2.6s var(--ease-out)}
+  @keyframes goldFlash{
+    0%{opacity:0} 12%{opacity:1} 55%{opacity:.7} 100%{opacity:0}}
+
+  /* ── herramienta ──────────────────────────────────── */
+  .tool{margin-top:48px;border:1px solid var(--line);padding:clamp(22px,4vw,32px)}
+  .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-faint)}
+  .tool h3{font-family:var(--serif);font-weight:400;font-size:23px;margin:12px 0 8px}
+  .tool .sub{color:var(--ink-dim);font-size:13.5px;max-width:58ch}
+  .out{margin-top:22px;border:1px solid var(--line);background:var(--bg-elev);
+    padding:20px;min-height:78px;display:flex;align-items:center}
+  .phrase{font-family:var(--mono);font-size:clamp(13px,2.2vw,16px);line-height:1.75;
+    letter-spacing:.02em;word-spacing:.5em;color:var(--ink);
+    opacity:0;transform:translateY(6px);transition:opacity .6s var(--ease),transform .6s var(--ease-out)}
+  .phrase.on{opacity:1;transform:none}
+  .phrase .placeholder{color:var(--ink-faint);letter-spacing:.14em;font-size:11px;text-transform:uppercase}
+  .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .range{-webkit-appearance:none;appearance:none;height:1px;background:var(--line);
+    flex:1;min-width:140px;outline:none}
+  .range::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;
+    border-radius:50%;background:var(--blue);cursor:pointer;transition:transform .2s var(--ease)}
+  .range::-webkit-slider-thumb:hover{transform:scale(1.35)}
+  .range::-moz-range-thumb{width:11px;height:11px;border:none;border-radius:50%;background:var(--blue);cursor:pointer}
+  .bits{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-faint);white-space:nowrap}
+  .bits b{color:var(--blue);font-weight:400}
+
+  /* ── pie a dos columnas ───────────────────────────── */
+  .foots{display:grid;grid-template-columns:1fr 1fr;gap:38px;margin-top:46px}
+  @media(max-width:700px){.foots{grid-template-columns:1fr;gap:18px}}
+  .foot{color:var(--ink-faint);font-size:12px;line-height:1.85;
+    text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto}
+  .foot b{color:var(--blue-dim);font-weight:400}
+
+  /* ── barra inferior ───────────────────────────────── */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;
+    background:linear-gradient(to top,var(--bg) 62%,rgba(8,8,10,0));
+    padding:34px clamp(20px,5vw,40px) clamp(20px,4vh,30px)}
+  .bar-in{max-width:980px;margin:0 auto;display:flex;align-items:center;
+    justify-content:space-between;gap:20px;flex-wrap:wrap;
+    border-top:1px solid var(--line);padding-top:18px}
+  .meta{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .bigprice{font-family:var(--serif);font-size:27px;font-variant-numeric:tabular-nums;
+    transition:color .4s var(--ease)}
+  .bigprice.multi{color:var(--blue)}
+  .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-faint)}
+  .label b{color:var(--blue);font-weight:400}
+  .cta{display:inline-block;border:1px solid var(--blue);border-radius:999px;padding:11px 26px;
+    background:var(--blue);color:#07131b;font-family:var(--mono);font-size:11.5px;
+    letter-spacing:.10em;text-transform:uppercase;text-decoration:none;text-align:center;
+    transition:opacity .3s var(--ease),transform .18s var(--ease)}
+  .cta:hover{opacity:.86}
+  .cta:active{transform:scale(.97)}
+  .cta[disabled]{opacity:.3;pointer-events:none}
+  .progress{height:1px;background:var(--line);margin:16px auto 0;max-width:980px;position:relative;overflow:hidden}
+  .progress i{position:absolute;inset:0 auto 0 0;background:var(--blue);width:4%;
+    transition:width 1s var(--ease-out)}
+
+  /* ── hoja de pedido ───────────────────────────────── */
+  .veil{position:fixed;inset:0;z-index:30;background:rgba(4,4,6,.74);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    opacity:0;pointer-events:none;transition:opacity .5s var(--ease);
+    display:flex;align-items:center;justify-content:center;padding:20px}
+  .veil.on{opacity:1;pointer-events:auto}
+  .sheet{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--bg);
+    border:1px solid var(--line);padding:clamp(24px,5vw,36px);
+    transform:translateY(16px) scale(.985);transition:transform .6s var(--ease-out)}
+  .veil.on .sheet{transform:none}
+  .sheet h3{font-family:var(--serif);font-weight:400;font-size:26px;margin:12px 0 4px}
+  .sheet .catline{font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--blue-dim)}
+  .sheet .amount{font-family:var(--serif);font-size:38px;margin:16px 0 2px;
+    font-variant-numeric:tabular-nums}
+  .sheet .note{color:var(--ink-dim);font-size:13px;line-height:1.7;margin-top:8px}
+
+  /* lista del pedido múltiple */
+  .slist{margin-top:20px;display:none}
+  .slist.on{display:block}
+  .slist .r{display:flex;align-items:baseline;gap:12px;padding:9px 0;
+    border-bottom:1px solid var(--line-soft)}
+  .slist .r:first-child{border-top:1px solid var(--line)}
+  .slist .n{font-family:var(--mono);font-size:10px;letter-spacing:.10em;
+    color:var(--blue-dim);width:20px;flex:none}
+  .slist .c{flex:1;font-size:12.5px;color:var(--ink-dim)}
+  .slist .qq{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--blue)}
+  .slist .p{font-family:var(--mono);font-size:11.5px;color:var(--ink);
+    font-variant-numeric:tabular-nums}
+  .slist .tot{display:flex;justify-content:space-between;align-items:baseline;
+    padding-top:16px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ink-faint)}
+  .slist .tot b{color:var(--ink);font-family:var(--serif);font-size:22px;
+    letter-spacing:0;text-transform:none;font-weight:400}
+
+  .qbox{margin-top:18px;border:1px solid var(--blue-dim);background:rgba(142,197,232,.05);
+    padding:14px 16px;display:none;gap:11px;align-items:flex-start}
+  .qbox.on{display:flex}
+  .qbox .q{font-family:var(--serif);font-size:20px;color:var(--blue);line-height:1;flex:none}
+  .qbox p{font-size:12.5px;color:var(--ink-dim);line-height:1.65}
+  .qbox b{color:var(--blue);font-weight:400}
+
+  .addr{margin-top:14px;border:1px solid var(--line);background:var(--bg-elev);padding:14px 16px;
+    transition:border-color .35s var(--ease)}
+  .addr:hover{border-color:#2c2c33}
+  .addr .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:8px}
+  .addr .v{font-family:var(--mono);font-size:11.5px;word-break:break-all;color:var(--ink);line-height:1.6}
+  .addr .cp{display:block;width:100%;margin-top:14px;padding:9px 14px;
+    border:1px solid var(--blue-dim);border-radius:999px;background:transparent;
+    font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--blue);text-align:center;
+    transition:background .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease)}
+  .addr .cp:hover{background:rgba(142,197,232,.10);border-color:var(--blue);color:var(--ink)}
+
+  .steps{margin-top:22px;counter-reset:s}
+  .steps li{list-style:none;counter-increment:s;position:relative;padding-left:30px;
+    margin-bottom:11px;font-size:13px;color:var(--ink-dim);line-height:1.65}
+  .steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:1px;
+    font-family:var(--mono);font-size:10px;color:var(--blue-dim);letter-spacing:.08em}
+  .steps b{color:var(--ink);font-weight:400}
+
+  .row{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+  .row>*{flex:1;line-height:1.9;white-space:nowrap}
+  .row .hide{display:none}
+
+  .toast{position:fixed;left:50%;bottom:112px;transform:translate(-50%,14px);z-index:40;
+    background:var(--bg-elev);border:1px solid var(--line);border-radius:999px;padding:9px 20px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-dim);
+    opacity:0;pointer-events:none;max-width:88vw;text-align:center;
+    transition:opacity .45s var(--ease),transform .45s var(--ease-out)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.ok{color:var(--blue);border-color:var(--blue-dim)}
+
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1 class="brand">VEINTICINCO</h1>
+      <div class="by">por <b>IngenieroSeed</b></div>
+      <p class="tagline">Veinticinco consejos de seguridad y privacidad en cripto. El primero es gratis. Los demás no están en esta página, te los envío yo, a mano.</p>
+    </div>
+    <div class="badge"><span class="dot"></span><span id="badge"><b>01</b> / 25 COMPLETADOS</span></div>
+  </header>
+
+  <section class="compo">
+    <div class="stats">
+      <span><b>25</b> consejos</span>
+      <span><b>09</b> categorías</span>
+      <span class="hl"><b>06</b> preguntas incluidas</span>
+      <span>respuesta en <b>24 h</b></span>
+      <span>sin registro</span>
+    </div>
+    <div class="spectrum" id="spectrum"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+  <div class="reader" id="reader">
+    <div class="kicker" id="rKicker"></div>
+    <h3 id="rTitle"></h3>
+    <p id="rBody"></p>
+  </div>
+
+  <div class="golden" id="golden">
+    <div class="k">Colección completa · 25 de 25</div>
+    <h4>Tu auditoría personal con IngenieroSeed</h4>
+    <p class="sub">Has completado las veinticinco. Este es tu código. Envíamelo por correo desde la misma dirección con la que hiciste los pedidos y concertamos la revisión de tu montaje.</p>
+    <div class="code" id="goldCode">AUDITORÍA GRATIS CON INGENIEROSEED</div>
+    <button class="cp" id="goldCopy">Copiar código</button>
+    <p class="fine">No caduca. La revisión cubre dónde y cómo guardas la semilla, el reparto de tus fondos, tus contraseñas, los permisos que siguen vivos y tu huella pública, y termina en un informe escrito con el orden en que conviene arreglar cada cosa.</p>
+  </div>
+
+  <div class="gridfoot">
+    <p class="hint">¿Ya has recibido un consejo? <b>Doble clic en su casilla</b> para introducir la clave.</p>
+    <div class="togs">
+      <button class="mini" id="pickAll">Todos los pendientes</button>
+      <button class="tog" id="multi"><i></i>Selección múltiple</button>
+    </div>
+  </div>
+
+  <div class="tiers">
+    <div class="tier">
+      <span class="chip" style="background:var(--bronze)"></span>
+      <h4>Bronce · 23 · Contraseñas · <span class="qn">1 pregunta</span></h4>
+      <p>Qué hace de verdad difícil una contraseña, cuánto se tarda en romperla con hardware real y cómo elegir las tuyas sin depender de la memoria.</p>
+    </div>
+    <div class="tier">
+      <span class="chip" style="background:var(--silver)"></span>
+      <h4>Plata · 24 · Privacidad · <span class="qn">2 preguntas</span></h4>
+      <p>OSINT y vigilancia en redes: qué se puede averiguar de ti sin tocar nada, cómo moverte sin llamar la atención y cómo comportarte al enviar.</p>
+    </div>
+    <div class="tier">
+      <span class="chip" style="background:var(--gold)"></span>
+      <h4>Oro · 25 · Frase semilla · <span class="qn">3 preguntas</span></h4>
+      <p>Dónde y cómo se guarda, qué prácticas la mantienen viva año tras año y cómo irte tres semanas de vacaciones durmiendo tranquilo.</p>
+    </div>
+  </div>
+  <div class="incl">
+    <span class="q">?</span>
+    <p>Las preguntas gratuitas van solo en los tres últimos: <b>una</b> con el consejo 23, <b>dos</b> con el 24 y <b>tres</b> con el 25. Se escriben en el mismo correo del pedido, en el apartado que ya viene preparado, y las respondo junto con el consejo.</p>
+  </div>
+
+  <div class="reward" id="reward">
+    <span class="q">?</span>
+    <div class="bd">
+      <h5>¿Qué pasa si consigo las 25?</h5>
+      <p>Quien completa la colección se lleva una <b>auditoría personal gratuita</b> de su propio montaje. Pulsa para ver qué incluye y por qué vale más que la colección entera.</p>
+      <div class="more">
+        <p>Los veinticinco consejos son el temario. La auditoría es aplicarlo a tu caso, que es lo único que de verdad cambia tu seguridad: dónde están tus copias y si alguna vez las has probado, cómo tienes repartido lo que tienes, si tus contraseñas aguantarían un ataque real, qué permisos siguen vivos firmados hace un año, y cuánto se puede averiguar de ti con solo buscar tu nombre.</p>
+        <p>Termina en un <b>informe escrito</b>, con los fallos ordenados por urgencia y por coste de arreglarlos, no en una lista genérica.</p>
+        <p>Ese trabajo son horas sobre tu situación concreta y se cobra por encima de lo que cuestan las veinticuatro cartulinas juntas. Aquí va incluida, y por eso completar la colección sale más a cuenta que comprar sueltos: <b>lo que recibes al final vale más que todo lo que has pagado por el camino</b>.</p>
+        <p>Cuando desbloquees la casilla veinticinco aparecerá justo debajo de la rejilla una tarjeta dorada con tu código. Y con la clave de colección completa que recibirás por correo puedes generar aquí abajo tu certificado, guardarlo como imagen y canjearlo cuando quieras. No caduca.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="redeem" id="redeem">
+    <span class="lb">Clave de colección completa</span>
+    <input id="auditKey" type="text" spellcheck="false" autocomplete="off" autocapitalize="off"
+           placeholder="pega aquí la clave que te envié al completar las 25">
+    <button id="auditGo">Generar certificado</button>
+  </div>
+
+  <section class="tool">
+    <div class="kicker">Cortesía de la casa</div>
+    <h3>Frase de contraseña verificable</h3>
+    <p class="sub">Generada con el generador criptográfico de tu navegador, a partir de una lista cerrada de 256 palabras. No sale de este dispositivo, no viaja por la red, no se guarda en ningún sitio. Si cierras la pestaña, desaparece.</p>
+    <div class="out"><div class="phrase" id="phrase"><span class="placeholder">pulsa generar</span></div></div>
+    <div class="controls">
+      <button class="btn" id="gen">Generar</button>
+      <button class="btn" id="copy">Copiar</button>
+      <input class="range" id="len" type="range" min="4" max="12" value="7">
+      <span class="bits" id="bits"><b>7</b> palabras · <b>56</b> bits</span>
+    </div>
+  </section>
+
+  <div class="foots">
+    <p class="foot">
+      Los consejos 02 a 25 no forman parte de este archivo. No están ocultos, cifrados ni desactivados, sencillamente no existen aquí. No hay servidor, no hay base de datos y no hay nada automático: el pedido se hace por correo a <b>seedphraseengineer@proton.me</b> y la respuesta la escribo yo, a mano. Lo único que viaja contigo es la marca de completado de cada casilla, guardada en tu navegador.
+    </p>
+    <p class="foot">
+      Por ese motivo <b>puedo tardar hasta 24 horas en responder</b>, según la franja horaria en la que llegue el pedido. Si pasado ese plazo no tienes respuesta, reenvía el mismo correo, no hace falta que vuelvas a pagar. Cuantos más datos del pago incluyas, antes lo identifico. En esa misma respuesta va tu clave de desbloqueo de cuarenta caracteres.
+    </p>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="meta">
+      <span class="bigprice" id="price">$2.00</span>
+      <span class="label" id="pricelbl">Consejo 02</span>
+    </div>
+    <button class="cta" id="unlock">Pedir por correo</button>
+  </div>
+  <div class="progress"><i id="pbar"></i></div>
+</div>
+
+<div class="veil" id="veil">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="catline" id="sCat"></div>
+    <h3 id="sTitle"></h3>
+    <div class="amount" id="sAmount"></div>
+    <p class="note" id="sNote"></p>
+
+    <div class="slist" id="slist"></div>
+
+    <div class="qbox" id="qbox">
+      <span class="q">?</span>
+      <p id="qtext"></p>
+    </div>
+
+    <div class="addr">
+      <span class="k">EVM · Ethereum, Base, Arbitrum, Polygon</span>
+      <span class="v" id="evm"></span>
+      <button class="cp" data-copy="evm">Copiar dirección</button>
+    </div>
+    <div class="addr">
+      <span class="k">Bitcoin · red principal</span>
+      <span class="v" id="btc"></span>
+      <button class="cp" data-copy="btc">Copiar dirección</button>
+    </div>
+
+    <ol class="steps" id="steps"></ol>
+
+    <div class="row">
+      <a class="cta" id="mailto" href="#">Abrir correo</a>
+      <button class="btn" id="copyMail">Copiar mensaje</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="haveKey">Ya tengo mi clave</button>
+      <button class="btn" id="close">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="certveil" id="certveil">
+  <div class="certbox">
+    <canvas id="cert" width="1200" height="750"></canvas>
+    <div class="thanks">Gracias por tu compra.</div>
+    <p class="sub2">Guarda esta imagen. Es tu certificado de colección completa y da derecho a una auditoría personal conmigo. Para canjearlo, escríbeme adjuntándolo desde la misma dirección con la que hiciste los pedidos.</p>
+    <div class="row2">
+      <button class="cta" id="certSave">Guardar como imagen</button>
+      <button class="btn" id="certClose">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="goldveil" id="goldveil"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   CONFIGURACIÓN
+   ══════════════════════════════════════════════════════ */
+const CONFIG = {
+  EMAIL : "seedphraseengineer@proton.me",
+  EVM   : "0xb31f29b010e6b373a162ca0006349dce7ac145eb",
+  BTC   : "bc1qum7h0lsda6wvpqhymgm9w2wqwjs5samj674mqf",
+  BASE  : 2.00,
+  RATIO : 1.18,
+  TOTAL : 25,
+  ROUND_UP_FROM : 23,
+  ASK   : {23:1, 24:2, 25:3},
+  /* SHA-256 de la clave que canjea la auditoría. La clave, en CLAVES-PRIVADO.txt */
+  AUDIT_HASH : "f5a1aac7f7dd05ebd49691d93c58ef623edd3a35346e23bcaeb0d1d3f5f79484"
+};
+
+/* SHA-256 de la clave de cada casilla, del 02 al 25.
+   Publicar el hash es seguro: la clave son 40 caracteres aleatorios
+   y no se recupera del hash. Las claves viven solo en el correo. */
+const HASHES = {
+  2 :"8f059a6c7cb1c60d8838b45df1a423f6f8f03a7bd6b1fe06ca1245e697743b52",
+  3 :"eb512fe98c20dcf0519715b24e4ea06b36f7bb6d5c8fd253df81086c110fb56e",
+  4 :"60aa1914feea1cbaad7866c8da7eaed25b3c767593ec7450b75a921c2f3f6866",
+  5 :"128b1b8a533b3dfe07ff29d50b5ae57b50eb37d65dec9e0a3ca5102a621c08f5",
+  6 :"cf27e1d4c2b1a165a59226af960cc90c6929dc5d6ce19c864bf82ee4613fff4a",
+  7 :"fb1f9d9e26436b44cacd2bc090bc729f73a88fb441dbe37aa39a6f2e15e2fb3b",
+  8 :"09c26c8cdd8cfee72275708c4a0007e68e671c3bbbd3aaf04262ef4944850db8",
+  9 :"6d6d3fd7fdd2bcfb81afeca4cb2ebad29c659ff4ef089ab2a3176630f1e38303",
+  10:"ae239ae80ecbd89fd0453af0e6cefef2c39be5fbe78f1f66d17c3a00cb416f17",
+  11:"5378348ecea9d2901e439f2a9c54d40d56b7773b33e9e375647e518973e96f4f",
+  12:"8631be41f3d02b7ef0c770d9d2c8f3781e61ee45b109956b74474e14de8e9141",
+  13:"9131e787f42fab8e2b8456e4e56fbd1cf3ff21215eb1d2d1e64f14eb12b7814f",
+  14:"e7975dd659b8e31146aee5d9988bff231a53b9ac520e2cbd211336831256ec47",
+  15:"b598f2d12094a66aabe3b95f1a938ca7804a5a300955ecb4a0325a6bef88ed5d",
+  16:"42cc37e97a1e2cbeb3efe95331023f067a09fb0fd148ebfb66aeae81dffa142a",
+  17:"4a0a4e13c105fe03ca3031ec8b449ad109f5440327cf346455b0a3af7f7af868",
+  18:"b0acd70f6b023c5c4ab5fe8b5caf288265e486fa262940424ff4cac3d1295f79",
+  19:"a3f9b9073e70869bdc6f07e624fec2960da01b44a949efef8d5a9f2bed00a2e9",
+  20:"5d71a670cecba5369faf84af4664859a6825de38df3ba7d078d3536a156f3a6a",
+  21:"5b97b7bf59d734345556c5531ac142d6523551f90ff209d165fd176fcc824094",
+  22:"aceaeb4e1954a85b9b49f1f98d00595de02f7c74c37e9d95d59ecf5e87f65bac",
+  23:"0cdd600790d4b194dfe62c614e489a6c8f5e74b33a29859048dfef5efb8cec33",
+  24:"9984fff8e9a6fb7e4aeab6291a52e0d4a8923f6f2a7d3d4797a7c0452a7089af",
+  25:"75af7ef473fed09dd7e503dd28a6408a9174ab64e4806527b9ce05e00be28718"
+};
+
+function priceOf(n){
+  const raw = CONFIG.BASE * Math.pow(CONFIG.RATIO, n - 2);
+  return n >= CONFIG.ROUND_UP_FROM ? Math.ceil(raw) : raw;
+}
+function fmt(v){
+  return "$" + (Number.isInteger(v) ? v : (Math.round(v * 100) / 100).toFixed(2));
+}
+const pad2   = n => String(n).padStart(2, "0");
+const asksOf = n => CONFIG.ASK[n] || 0;
+
+/* ══════════════════════════════════════════════════════
+   SONIDO. Sintetizado, sin archivos ni descargas.
+   ══════════════════════════════════════════════════════ */
+let AC = null;
+function actx(){
+  try{
+    if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if(AC.state === "suspended") AC.resume();
+    return AC;
+  }catch(e){ return null; }
+}
+
+/* ── la sala ───────────────────────────────────────────
+   Todo el sonido de la pagina pasa por aqui, asi que todo
+   suena en el mismo sitio y con el mismo cuerpo. La cola
+   son tres peines con amortiguacion, no un eco suelto */
+let BUS = null;
+function bus(){
+  const c = actx(); if(!c) return null;
+  if(BUS && BUS.c === c) return BUS;
+  const master = c.createGain(); master.gain.value = 0.62;
+  const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 52;
+  master.connect(hp); hp.connect(c.destination);
+
+  const dry = c.createGain(); dry.gain.value = 0.92; dry.connect(master);
+  const wet = c.createGain(); wet.gain.value = 0.50; wet.connect(master);
+  const send = c.createGain(); send.gain.value = 1;
+  [0.0871, 0.1133, 0.1487].forEach(dt => {
+    const d  = c.createDelay(0.6); d.delayTime.value = dt;
+    const dp = c.createBiquadFilter(); dp.type = "lowpass"; dp.frequency.value = 1500;
+    const fb = c.createGain(); fb.gain.value = 0.33;
+    send.connect(d); d.connect(dp); dp.connect(fb); fb.connect(d); d.connect(wet);
+  });
+  BUS = {c, dry, send};
+  return BUS;
+}
+
+/* ── una tecla ─────────────────────────────────────────
+   Senoidales puras, parciales ligeramente desafinados para
+   que batan como una cuerda de verdad, y un filtro que sigue
+   a la nota para que el brillo sea el mismo en todo el teclado */
+function key(f, t, vel, largo, eco){
+  const b = bus(); if(!b) return;
+  const c = b.c;
+  const cola = (largo || 1) * (1.5 + Math.max(0, 400 - f) / 400 * 1.5);
+
+  const lp = c.createBiquadFilter(); lp.type = "lowpass";
+  lp.frequency.value = Math.min(2600, Math.max(680, f * 5.2));
+  lp.Q.value = 0.4;
+  lp.connect(b.dry);
+  const s = c.createGain(); s.gain.value = eco == null ? 0.30 : eco;
+  lp.connect(s); s.connect(b.send);
+
+  const grave = f < 200 ? 1.35 : 1;
+  [[1, 1.00], [2.002, 0.30 * grave], [3.006, 0.112 * grave], [4.012, 0.044]]
+    .forEach(([m, a], i) => {
+      const o = c.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(f * m, t);
+      const g = c.createGain(), pico = vel * a;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(pico, t + 0.009);
+      g.gain.exponentialRampToValueAtTime(pico * 0.42, t + 0.13);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + cola / (1 + i * 0.42));
+      o.connect(g); g.connect(lp);
+      o.start(t); o.stop(t + cola + 0.15);
+    });
+
+  /* el golpe del macillo: corto, sordo y por debajo del filtro */
+  const h = c.createOscillator(); h.type = "triangle";
+  h.frequency.setValueAtTime(f * 6.2, t);
+  const hg = c.createGain();
+  hg.gain.setValueAtTime(0.0001, t);
+  hg.gain.exponentialRampToValueAtTime(vel * 0.085, t + 0.004);
+  hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  h.connect(hg); hg.connect(lp);
+  h.start(t); h.stop(t + 0.09);
+}
+
+/* ── el teclado ────────────────────────────────────────
+   Dos octavas justas, del sol4 al sol2. Registro de baritono:
+   la nota mas alta esta por debajo del la de afinar, asi que
+   ninguna carta chilla. Un semitono por carta, caida continua */
+const NOTES = Array.from({length:25}, (_, i) => 392.00 * Math.pow(2, -i / 12));
+
+/* seleccionar y soltar tocan la misma tecla, distinta pulsacion */
+function soundPick(n, up){
+  const t = actx() && actx().currentTime + 0.006; if(!t) return;
+  key(NOTES[n - 1], t, up ? 0.20 : 0.105);
+}
+
+/* acierto: arpegio mayor ascendente, la misma madera */
+function soundOk(){
+  const c = actx(); if(!c) return;
+  const t = c.currentTime + 0.01;
+  [[130.81, 0], [196.00, 0.058], [261.63, 0.116], [329.63, 0.174]]
+    .forEach(([f, dt], i) => key(f, t + dt, 0.18, i === 3 ? 1.7 : 1, 0.34));
+}
+
+/* error: arpegio menor descendente. Suena a "no" por el gesto,
+   no por chirriar, y es la misma voz que el resto */
+function soundErr(){
+  const c = actx(); if(!c) return;
+  const t = c.currentTime + 0.01;
+  [[246.94, 0, 0.23], [196.00, 0.095, 0.21], [164.81, 0.19, 0.20]]
+    .forEach(([f, dt, v], i) => key(f, t + dt, v, i === 2 ? 1.5 : 0.8, 0.26));
+  key(82.41, t + 0.19, 0.14, 1.5, 0.2);
+}
+
+/* coleccion completa: el mismo piano con el pedal puesto */
+function soundGold(){
+  const c = actx(); if(!c) return;
+  const t = c.currentTime + 0.01;
+  [98.00, 146.83, 196.00, 246.94, 293.66, 392.00]
+    .forEach((f, i) => key(f, t + i * 0.082, 0.18, i === 5 ? 2.8 : 1.5, 0.5));
+  key(293.66, t + 0.50, 0.11, 2.8, 0.6);
+  key(196.00, t + 0.58, 0.10, 3.0, 0.6);
+}
+
+/* el audio se despierta con el primer gesto para que el primer sonido
+   no llegue tarde. Un contexto recien creado tarda en arrancar */
+function warmAudio(){
+  const c = actx(); if(!c) return;
+  bus();
+  const g = c.createGain(); g.gain.value = 0.0001; g.connect(c.destination);
+  const o = c.createOscillator(); o.connect(g);
+  o.start(); o.stop(c.currentTime + 0.02);
+}
+["pointerdown","keydown","touchstart"].forEach(ev =>
+  addEventListener(ev, warmAudio, {once:true, passive:true}));
+
+/* ══════════════════════════════════════════════════════
+   SHA-256 local. Sin red, sin dependencias, sin subtle
+   ══════════════════════════════════════════════════════ */
+const SHA_K = [
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+
+function sha256(str){
+  const rr = (v, a) => (v >>> a) | (v << (32 - a));
+  const bytes = [];
+  for(let i = 0; i < str.length; i++){
+    let c = str.charCodeAt(i);
+    if(c < 0x80) bytes.push(c);
+    else if(c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+    else if(c < 0xd800 || c >= 0xe000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    else {
+      i++;
+      const cp = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+      bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+    }
+  }
+  const hi = Math.floor(bytes.length / 536870912);
+  const lo = (bytes.length * 8) >>> 0;
+  bytes.push(0x80);
+  while(bytes.length % 64 !== 56) bytes.push(0);
+  bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,
+             (lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w = new Array(64);
+  for(let off = 0; off < bytes.length; off += 64){
+    for(let i = 0; i < 16; i++)
+      w[i] = (bytes[off+i*4] << 24) | (bytes[off+i*4+1] << 16) | (bytes[off+i*4+2] << 8) | bytes[off+i*4+3];
+    for(let i = 16; i < 64; i++){
+      const s0 = rr(w[i-15],7) ^ rr(w[i-15],18) ^ (w[i-15] >>> 3);
+      const s1 = rr(w[i-2],17) ^ rr(w[i-2],19) ^ (w[i-2] >>> 10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+    }
+    let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(let i = 0; i < 64; i++){
+      const S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA_K[i] + w[i]) | 0;
+      const S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22);
+      const mj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + mj) | 0;
+      h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8,"0")).join("");
+}
+
+/* ══════════════════════════════════════════════════════
+   CATEGORÍAS. Son públicas, solo el contenido es privado.
+   ══════════════════════════════════════════════════════ */
+const G = {
+  practica    :'<circle cx="16" cy="16" r="11.5"/><path d="M10.5 16.5l3.6 3.6L21.5 12"/>',
+  enganos     :'<path d="M11 7a5 5 0 0 1 10 0v13a6 6 0 0 1-12 0"/><path d="M9 20a3 3 0 0 0 6 0"/><circle cx="16" cy="5" r="1.4"/>',
+  operativa   :'<path d="M6 12h18l-5-5"/><path d="M26 20H8l5 5"/>',
+  hardware    :'<rect x="9" y="4" width="14" height="24" rx="2.5"/><rect x="12" y="8" width="8" height="6" rx="1"/><circle cx="16" cy="21.5" r="2.2"/>',
+  dispositivos:'<rect x="5" y="6" width="22" height="15" rx="1.5"/><path d="M2.5 25.5h27"/><path d="M13 21.5h6"/>',
+  custodia    :'<rect x="5" y="6" width="22" height="20" rx="2"/><circle cx="14" cy="16" r="5"/><path d="M14 13v3l2 1"/><path d="M22 13v6"/>',
+  claves      :'<circle cx="9.5" cy="16" r="5"/><path d="M14.5 16h13"/><path d="M22.5 16v4"/><path d="M26.5 16v3"/>',
+  privacidad  :'<path d="M3 16s5-8 13-8 13 8 13 8-5 8-13 8S3 16 3 16z"/><circle cx="16" cy="16" r="3.4"/><path d="M6 27L26 5"/>',
+  semilla     :'<path d="M16 3l11 4v9.5C27 23 22.3 27 16 29.5 9.7 27 5 23 5 16.5V7z"/><circle cx="16" cy="14" r="2.4"/><path d="M16 16.4v4.2"/>'
+};
+const CATS = {
+  practica    :{name:"Buena práctica",   color:"#e2edf5", glyph:G.practica},
+  enganos     :{name:"Engaños",          color:"#ccdfef", glyph:G.enganos},
+  operativa   :{name:"Operativa",        color:"#b5d1ea", glyph:G.operativa},
+  hardware    :{name:"Hardware wallet",  color:"#9ec3e5", glyph:G.hardware},
+  dispositivos:{name:"Dispositivos",     color:"#86b5e0", glyph:G.dispositivos},
+  custodia    :{name:"Custodia",         color:"#6fa7db", glyph:G.custodia},
+  claves      :{name:"Contraseñas",      color:"#5c99d0", glyph:G.claves},
+  privacidad  :{name:"Privacidad",       color:"#4c8ac0", glyph:G.privacidad},
+  semilla     :{name:"Frase semilla",    color:"#3e7cae", glyph:G.semilla}
+};
+const MAP = [null,
+  "practica","hardware","operativa","hardware","custodia",
+  "operativa","custodia","operativa","enganos","enganos",
+  "dispositivos","practica","custodia","hardware","practica",
+  "operativa","operativa","enganos","dispositivos","custodia",
+  "custodia","practica","claves","privacidad","semilla"];
+
+function tierOf(n){
+  if(n === 25) return {cls:"gold",   name:"Oro"};
+  if(n === 24) return {cls:"silver", name:"Plata"};
+  if(n === 23) return {cls:"bronze", name:"Bronce"};
+  return null;
+}
+const svg = key => '<svg class="glyph" viewBox="0 0 32 32" style="stroke:' +
+  CATS[key].color + '">' + CATS[key].glyph + '</svg>';
+
+/* el punto de las tres con metal lleva el color de su metal */
+const METAL_DOT = {bronze:"#d08a52", silver:"#c8cad1", gold:"#e3b352"};
+function dotColor(n){
+  const t = tierOf(n);
+  return t ? METAL_DOT[t.cls] : CATS[MAP[n]].color;
+}
+
+const PAD  = '<svg class="pad" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/>'+
+             '<path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>';
+const TICK = '<svg class="tick" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>';
+
+/* ══════════════════════════════════════════════════════
+   EL ÚNICO CONSEJO QUE EXISTE EN ESTE ARCHIVO
+   ══════════════════════════════════════════════════════ */
+const TIP_ONE = {
+  title: "Tu frase semilla nunca toca un dispositivo conectado",
+  body : "En el momento en que escribes las doce o veinticuatro palabras en un teclado, ya sea una nota del móvil, una foto, un gestor de contraseñas, un correo a ti mismo o una hoja de cálculo en la nube, dejan de ser tuyas en exclusiva. Pasan a depender de la seguridad de ese servicio, de sus copias de seguridad, de sus empleados y de cualquiera que algún día acceda a esa cuenta. La mayoría de fondos que se pierden no se pierden por un fallo de la cadena de bloques, se pierden porque la semilla estaba en un sitio cómodo. Se escribe a mano, en papel o en metal, y se guarda físicamente. Y se comprueba restaurándola en una cartera vacía antes de confiarle nada, porque una semilla que nunca has probado no es una copia de seguridad, es una suposición."
+};
+
+/* ══════════════════════════════════════════════════════
+   ESTADO
+   ══════════════════════════════════════════════════════ */
+/* al cambiar el sufijo, todo el mundo vuelve a empezar de cero */
+const STORE = "v25:completados:r1";
+function loadOwned(){
+  try{
+    const raw = localStorage.getItem(STORE);
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr.filter(Number.isInteger) : []);
+  }catch(e){ return new Set(); }
+}
+function saveOwned(){ try{ localStorage.setItem(STORE, JSON.stringify([...owned])); }catch(e){} }
+
+const owned = loadOwned();
+const sel   = new Set();      // consejos seleccionados
+let multi   = false;          // modo de selección múltiple
+
+const has     = n => n === 1 || owned.has(n);
+const selList = () => [...sel].sort((a,b) => a-b);
+const selSum  = () => selList().reduce((a,n) => a + priceOf(n), 0);
+const selAsks = () => selList().reduce((a,n) => a + asksOf(n), 0);
+
+/* ══════════════════════════════════════════════════════
+   ESPECTRO DE COMPOSICIÓN
+   ══════════════════════════════════════════════════════ */
+const counts = {};
+Object.keys(CATS).forEach(k => counts[k] = 0);
+for(let i = 1; i <= CONFIG.TOTAL; i++) counts[MAP[i]]++;
+
+const spectrum = document.getElementById("spectrum");
+const legend   = document.getElementById("legend");
+let filter = null;
+
+Object.keys(CATS).forEach(k => {
+  const seg = document.createElement("div");
+  seg.className = "seg"; seg.dataset.k = k;
+  seg.style.flex = counts[k];
+  seg.style.background = CATS[k].color;
+  seg.title = CATS[k].name + " · " + counts[k];
+  seg.addEventListener("click", () => setFilter(k));
+  spectrum.appendChild(seg);
+
+  const lg = document.createElement("div");
+  lg.className = "lg"; lg.dataset.k = k;
+  lg.innerHTML = '<i style="background:' + CATS[k].color + '"></i>' +
+                 CATS[k].name + ' <span>' + pad2(counts[k]) + '</span>';
+  lg.addEventListener("click", () => setFilter(k));
+  legend.appendChild(lg);
+});
+
+function setFilter(k){
+  filter = (filter === k) ? null : k;
+  const on = !!filter;
+  spectrum.classList.toggle("filtered", on);
+  legend.classList.toggle("filtered", on);
+  grid.classList.toggle("filtered", on);
+  document.querySelectorAll(".seg,.lg").forEach(e =>
+    e.classList.toggle("act", e.dataset.k === filter));
+  cells.forEach((c, idx) => c.classList.toggle("act", MAP[idx + 1] === filter));
+  if(filter) toast(CATS[filter].name + " · " + counts[filter] + " de 25");
+}
+
+/* ══════════════════════════════════════════════════════
+   REJILLA
+   ══════════════════════════════════════════════════════ */
+const grid   = document.getElementById("grid");
+const reader = document.getElementById("reader");
+let openCell = null, codingCell = null;
+const cells = [];
+
+for(let i = 1; i <= CONFIG.TOTAL; i++){
+  const free = i === 1;
+  const cat  = CATS[MAP[i]];
+  const tier = tierOf(i);
+  const asks = asksOf(i);
+
+  const el = document.createElement("div");
+  el.className = "cell " + (free ? "free " : "") + (tier ? "metal " + tier.cls : "");
+  el.dataset.n = i;
+  el.style.animationDelay = (i * 26) + "ms";
+
+  el.innerHTML =
+    '<div class="flip">' +
+      '<div class="face front">' +
+        '<span class="mark">' + PAD + TICK + '</span>' +
+        '<span class="num">' + pad2(i) + '</span>' +
+        '<span class="cdot" style="background:' + dotColor(i) + '"></span>' +
+      '</div>' +
+      '<div class="face back">' +
+        svg(MAP[i]) +
+        '<span class="cat" style="color:' + cat.color + '">' + cat.name + '</span>' +
+        '<span class="state"></span>' +
+        (asks ? '<span class="qmark">+' + asks + ' ?</span>' : '') +
+      '</div>' +
+    '</div>' +
+    '<span class="idx">' + pad2(i) + '</span>' +
+    (free ? '' :
+      '<div class="codebox">' +
+        '<span class="k">Clave de desbloqueo</span>' +
+        '<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="pegar aquí">' +
+        '<span class="h">Enter para validar</span>' +
+      '</div>') +
+    '<div class="done"><i></i><b>Completado</b></div>';
+
+  grid.appendChild(el);
+  cells.push(el);
+  paintState(i);
+
+  /* el primer clic actua al instante; el segundo, si llega rapido,
+     se lo queda el dblclick y no dispara nada mas */
+  let lastClick = 0;
+  el.addEventListener("click", ev => {
+    if(ev.target.tagName === "INPUT") return;
+    if(el.classList.contains("coding")) return;
+    const now = performance.now();
+    if(now - lastClick < 270){ lastClick = now; return; }
+    lastClick = now;
+    singleClick(i, el);
+  });
+  el.addEventListener("dblclick", ev => {
+    if(ev.target.tagName === "INPUT") return;
+    if(has(i)) return;
+    openCode(i);
+  });
+
+  const inp = el.querySelector(".codebox input");
+  if(inp) inp.addEventListener("keydown", ev => {
+    if(ev.key === "Enter"){ ev.preventDefault(); tryCode(i); }
+    if(ev.key === "Escape"){ ev.preventDefault(); closeCode(); }
+  });
+}
+
+function paintState(i){
+  const el = cells[i-1], free = i === 1;
+  el.classList.toggle("owned", has(i));
+  const st = el.querySelector(".state");
+  st.className = "state " + (has(i) ? "ok" : "price");
+  st.textContent = free ? "Gratis" : (has(i) ? "Completado" : fmt(priceOf(i)));
+}
+
+/* deja volteada solo a una, sin esperar a que la anterior termine:
+   ambas transiciones arrancan en el mismo fotograma */
+function unflipOthers(keep){
+  cells.forEach(c => { if(c !== keep) c.classList.remove("flipped"); });
+}
+/* todo a su estado de serie */
+function resetAll(){
+  cells.forEach(c => c.classList.remove("flipped"));
+  openCell = null;
+  reader.classList.remove("on");
+  if(sel.size){ sel.clear(); paintSel(); }
+  refreshBar();
+}
+
+function singleClick(i, el){
+  const free = i === 1;
+  const wasFlipped = el.classList.contains("flipped");
+
+  /* el gratuito y los completados solo voltean, no entran en la cuenta */
+  if(has(i)){
+    if(!multi) unflipOthers(el);
+    el.classList.toggle("flipped", !wasFlipped);
+    openCell = wasFlipped ? null : el;
+    soundPick(i, !wasFlipped);
+    if(free){
+      reader.classList.toggle("on", !wasFlipped);
+      if(!wasFlipped){
+        document.getElementById("rKicker").textContent = "Consejo 01 · " + CATS[MAP[1]].name;
+        document.getElementById("rTitle").textContent  = TIP_ONE.title;
+        document.getElementById("rBody").textContent   = TIP_ONE.body;
+      }
+    }
+    return;
+  }
+  reader.classList.remove("on");
+
+  /* seleccion multiple: cada elegida se queda volteada, con su numero arriba */
+  if(multi){
+    if(sel.has(i)){ sel.delete(i); el.classList.remove("flipped"); soundPick(i, false); }
+    else          { sel.add(i);    el.classList.add("flipped");    soundPick(i, true);  }
+    paintSel(); refreshBar();
+    return;
+  }
+
+  /* modo normal: segundo clic sobre la ya volteada abre el pedido */
+  if(wasFlipped){ openSheet([i]); return; }
+  unflipOthers(el);
+  sel.clear(); sel.add(i);
+  el.classList.add("flipped");
+  openCell = el;
+  soundPick(i, true);
+  paintSel(); refreshBar();
+}
+
+function paintSel(){
+  cells.forEach((c, idx) => c.classList.toggle("sel", sel.has(idx + 1)));
+}
+
+/* un clic fuera de la rejilla lo devuelve todo a su estado de serie */
+document.addEventListener("click", ev => {
+  if(codingCell && !codingCell.contains(ev.target)) closeCode();
+  const t = ev.target;
+  if(grid.contains(t) || bar.contains(t) || veil.contains(t) || togs.contains(t)) return;
+  resetAll();
+}, true);
+
+/* ══════════════════════════════════════════════════════
+   SELECCIÓN MÚLTIPLE
+   ══════════════════════════════════════════════════════ */
+const togs     = document.querySelector(".togs");
+const togMulti = document.getElementById("multi");
+const pickAll  = document.getElementById("pickAll");
+
+/* al voltear en modo multiple, seleccionado equivale a volteado */
+function syncFlips(){
+  cells.forEach((c, idx) => c.classList.toggle("flipped", sel.has(idx + 1)));
+  openCell = null;
+}
+
+togMulti.addEventListener("click", () => {
+  multi = !multi;
+  togMulti.classList.toggle("on", multi);
+  pickAll.classList.toggle("on", multi);
+  if(multi){
+    syncFlips();                 // mantiene la que ya tuvieras elegida
+    toast("Selección múltiple activada. Pulsa las casillas que quieras.");
+  }else{
+    resetAll();                  // se quita todo y vuelve al estado de serie
+    toast("Selección múltiple desactivada.");
+  }
+  refreshBar();
+});
+
+pickAll.addEventListener("click", () => {
+  const pend = [];
+  for(let i = 2; i <= CONFIG.TOTAL; i++) if(!has(i)) pend.push(i);
+  const todos = sel.size === pend.length && pend.every(n => sel.has(n));
+  sel.clear();
+  if(!todos) pend.forEach(n => sel.add(n));
+  reader.classList.remove("on");
+  syncFlips(); paintSel(); refreshBar();
+  toast(todos ? "Selección vaciada." : pend.length + " consejos seleccionados.");
+});
+
+/* ── recuadro de clave ─────────────────────────────── */
+function openCode(i){
+  closeCode();
+  const el = cells[i-1];
+  el.classList.remove("flipped");
+  if(openCell === el){ openCell = null; reader.classList.remove("on"); }
+  el.classList.add("coding");
+  codingCell = el;
+  const inp = el.querySelector(".codebox input");
+  inp.value = "";
+  setTimeout(() => inp.focus(), 40);
+}
+function closeCode(){
+  if(codingCell){ codingCell.classList.remove("coding","shake"); codingCell = null; }
+}
+function tryCode(i){
+  const el  = cells[i-1];
+  const inp = el.querySelector(".codebox input");
+  const key = inp.value.trim();
+  if(!key) return;
+  if(sha256(key) === HASHES[i]){
+    closeCode();
+    unlockCell(i);
+  }else{
+    soundErr();
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    inp.select();
+    toast("Clave incorrecta para el consejo " + pad2(i) + ".");
+  }
+}
+
+/* ── desbloqueo y celebración ──────────────────────── */
+function unlockCell(i){
+  owned.add(i); saveOwned();
+  sel.delete(i);
+  const el = cells[i-1];
+  paintState(i); paintSel();
+  el.classList.remove("next");
+  el.classList.add("celebrate");
+  setTimeout(() => el.classList.remove("celebrate"), 1750);
+  refreshBar();
+
+  if(allDone()){
+    soundGold();
+    toast("Colección completa. Tu auditoría te espera abajo.", true);
+    const gv = document.getElementById("goldveil");
+    gv.classList.remove("on"); void gv.offsetWidth; gv.classList.add("on");
+    setTimeout(() => {
+      document.getElementById("golden").scrollIntoView({behavior:"smooth", block:"center"});
+    }, 900);
+  }else{
+    soundOk();
+    toast("Consejo " + pad2(i) + " completado.", true);
+  }
+}
+const allDone = () => owned.size + 1 >= CONFIG.TOTAL;
+function nextPending(){
+  for(let i = 2; i <= CONFIG.TOTAL; i++) if(!has(i)) return i;
+  return 0;
+}
+
+/* ══════════════════════════════════════════════════════
+   BARRA INFERIOR
+   ══════════════════════════════════════════════════════ */
+const bar      = document.querySelector(".bar");
+const elPrice  = document.getElementById("price");
+const elLabel  = document.getElementById("pricelbl");
+const elCta    = document.getElementById("unlock");
+
+function refreshBar(){
+  const doneN = owned.size + 1;
+  document.getElementById("badge").innerHTML = "<b>" + pad2(doneN) + "</b> / 25 COMPLETADOS";
+  document.getElementById("pbar").style.width = (doneN / CONFIG.TOTAL * 100) + "%";
+
+  const next = nextPending();
+  cells.forEach((c, idx) => c.classList.toggle("next", (idx + 1) === next));
+  document.getElementById("golden").classList.toggle("on", allDone());
+
+  const list = selList();
+  elPrice.classList.toggle("multi", list.length > 1);
+
+  if(list.length > 1){
+    elPrice.textContent = fmt(selSum());
+    const q = selAsks();
+    elLabel.innerHTML = "<b>" + list.length + "</b> consejos seleccionados" +
+      (q ? " · <b>" + q + "</b> " + (q === 1 ? "pregunta" : "preguntas") : "");
+    elCta.textContent = "Pedir " + list.length + " consejos";
+    elCta.disabled = false;
+    return;
+  }
+
+  const n = list.length === 1 ? list[0] : next;
+  if(!n){
+    elPrice.textContent = "25 / 25";
+    elLabel.innerHTML = "Colección completa · <b>auditoría desbloqueada</b>";
+    elCta.textContent = "Ver mi código";
+    elCta.disabled = false;
+    return;
+  }
+  const tier = tierOf(n);
+  elPrice.textContent = fmt(priceOf(n));
+  elLabel.textContent = "Consejo " + pad2(n) + " · " + CATS[MAP[n]].name + (tier ? " · " + tier.name : "");
+  elCta.textContent = "Pedir por correo";
+  elCta.disabled = false;
+}
+
+elCta.addEventListener("click", () => {
+  if(allDone()){
+    document.getElementById("golden").scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  const list = selList();
+  openSheet(list.length ? list : [nextPending()]);
+});
+
+/* explicativo de la auditoría */
+const reward = document.getElementById("reward");
+reward.addEventListener("click", () => reward.classList.toggle("open"));
+
+/* ══════════════════════════════════════════════════════
+   CERTIFICADO DE COLECCIÓN COMPLETA
+   ══════════════════════════════════════════════════════ */
+const certveil = document.getElementById("certveil");
+const redeem   = document.getElementById("redeem");
+const auditKey = document.getElementById("auditKey");
+
+function drawCert(){
+  const cv = document.getElementById("cert"), x = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const ORO = "#e0b45c", ORO2 = "#a8791f", TINTA = "#f2f0ec", GRIS = "#8a8880";
+
+  x.fillStyle = "#0a0a0c"; x.fillRect(0, 0, W, H);
+
+  /* halo cálido */
+  const halo = x.createRadialGradient(W/2, H*0.12, 0, W/2, H*0.12, W*0.85);
+  halo.addColorStop(0, "rgba(247,220,147,.09)");
+  halo.addColorStop(1, "rgba(247,220,147,0)");
+  x.fillStyle = halo; x.fillRect(0, 0, W, H);
+
+  /* filete superior en degradado de oro */
+  const bar = x.createLinearGradient(0, 0, W, 0);
+  bar.addColorStop(0, "#f7dc93"); bar.addColorStop(.45, "#d9ab4a"); bar.addColorStop(1, "#a8791f");
+  x.fillStyle = bar; x.fillRect(0, 0, W, 6);
+
+  /* marco interior */
+  x.strokeStyle = "rgba(217,171,74,.42)"; x.lineWidth = 1;
+  x.strokeRect(38.5, 38.5, W - 77, H - 77);
+
+  const cx = W / 2;
+  x.textAlign = "center";
+
+  x.fillStyle = ORO;  x.font = "22px ui-monospace, Menlo, Consolas, monospace";
+  x.fillText("C  E  R  T  I  F  I  C  A  D  O", cx, 128);
+
+  x.fillStyle = TINTA; x.font = "58px Georgia, 'Times New Roman', serif";
+  x.fillText("V E I N T I C I N C O", cx, 208);
+
+  x.fillStyle = GRIS; x.font = "19px ui-monospace, Menlo, Consolas, monospace";
+  x.fillText("por IngenieroSeed", cx, 246);
+
+  x.strokeStyle = "rgba(217,171,74,.30)";
+  x.beginPath(); x.moveTo(cx - 190, 288); x.lineTo(cx + 190, 288); x.stroke();
+
+  x.fillStyle = ORO; x.font = "44px Georgia, 'Times New Roman', serif";
+  x.fillText("AUDITORÍA GRATIS", cx, 366);
+  x.fillText("CON INGENIEROSEED", cx, 424);
+
+  x.fillStyle = TINTA; x.font = "24px ui-monospace, Menlo, Consolas, monospace";
+  x.fillText("COLECCIÓN COMPLETA · 25 / 25", cx, 500);
+
+  const f = new Date();
+  const meses = ["enero","febrero","marzo","abril","mayo","junio",
+                 "julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  x.fillStyle = GRIS; x.font = "18px ui-monospace, Menlo, Consolas, monospace";
+  x.fillText("Emitido el " + f.getDate() + " de " + meses[f.getMonth()] + " de " + f.getFullYear(), cx, 546);
+
+  x.strokeStyle = "rgba(217,171,74,.30)";
+  x.beginPath(); x.moveTo(cx - 190, 590); x.lineTo(cx + 190, 590); x.stroke();
+
+  x.fillStyle = "#5b8fae"; x.font = "17px ui-monospace, Menlo, Consolas, monospace";
+  x.fillText("seedphraseengineer@proton.me", cx, 636);
+  x.fillStyle = "#4a4945"; x.font = "15px ui-monospace, Menlo, Consolas, monospace";
+  x.fillText("Canjeable desde el correo de tus pedidos. No caduca.", cx, 668);
+
+  /* esquinas de oro */
+  [[38,38,1,1],[W-38,38,-1,1],[38,H-38,1,-1],[W-38,H-38,-1,-1]].forEach(([px,py,sx,sy]) => {
+    x.strokeStyle = ORO2; x.lineWidth = 2;
+    x.beginPath();
+    x.moveTo(px + 34*sx, py); x.lineTo(px, py); x.lineTo(px, py + 34*sy);
+    x.stroke();
+  });
+}
+
+function openCert(){
+  drawCert();
+  certveil.classList.add("on");
+  soundGold();
+  const gv = document.getElementById("goldveil");
+  gv.classList.remove("on"); void gv.offsetWidth; gv.classList.add("on");
+}
+function closeCert(){ certveil.classList.remove("on"); }
+
+document.getElementById("auditGo").addEventListener("click", () => {
+  const k = auditKey.value.trim();
+  if(!k) return toast("Pega la clave que recibiste al completar las 25.");
+  if(sha256(k) === CONFIG.AUDIT_HASH){
+    auditKey.value = "";
+    openCert();
+  }else{
+    soundErr();
+    redeem.classList.remove("bad"); void redeem.offsetWidth; redeem.classList.add("bad");
+    auditKey.select();
+    toast("Esa clave no es la de colección completa.");
+  }
+});
+auditKey.addEventListener("keydown", e => {
+  if(e.key === "Enter"){ e.preventDefault(); document.getElementById("auditGo").click(); }
+});
+
+document.getElementById("certClose").addEventListener("click", closeCert);
+certveil.addEventListener("click", e => { if(e.target === certveil) closeCert(); });
+
+document.getElementById("certSave").addEventListener("click", () => {
+  const cv = document.getElementById("cert");
+  cv.toBlob(b => {
+    if(!b) return toast("No se pudo generar la imagen.");
+    const u = URL.createObjectURL(b);
+    const a = document.createElement("a");
+    a.href = u; a.download = "certificado-veinticinco-ingenieroseed.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 5000);
+    toast("Certificado guardado.", true);
+  }, "image/png");
+});
+
+/* tarjeta dorada */
+document.getElementById("goldCopy").addEventListener("click", ev => {
+  ev.stopPropagation();
+  const code = document.getElementById("goldCode").textContent.trim();
+  navigator.clipboard.writeText(code)
+    .then(() => toast("Código copiado. Envíamelo desde el correo de tus pedidos.", true))
+    .catch(() => toast("No se pudo copiar."));
+});
+
+/* ══════════════════════════════════════════════════════
+   PEDIDO POR CORREO. Todo manual, nada automático.
+   ══════════════════════════════════════════════════════ */
+const veil = document.getElementById("veil");
+document.getElementById("evm").textContent = CONFIG.EVM;
+document.getElementById("btc").textContent = CONFIG.BTC;
+
+const RULE = "================================================";
+const sum  = list => list.reduce((a,n) => a + priceOf(n), 0);
+const asksTotal = list => list.reduce((a,n) => a + asksOf(n), 0);
+
+function subjectFor(list){
+  if(list.length === 1)
+    return "VEINTICINCO · Consejo " + pad2(list[0]) + " · " + CATS[MAP[list[0]]].name;
+  const nums = list.map(pad2).join(", ");
+  return "VEINTICINCO · " + list.length + " consejos" +
+         (list.length <= 6 ? " · " + nums : "");
+}
+
+function bodyFor(list){
+  const one = list.length === 1;
+  const L = [];
+
+  L.push(one ? "PEDIDO" : "PEDIDO MULTIPLE");
+  L.push(RULE);
+  if(one){
+    const n = list[0], tier = tierOf(n);
+    L.push("Consejo solicitado : " + pad2(n) + "  (" + CATS[MAP[n]].name + ")");
+    if(tier) L.push("Nivel              : " + tier.name);
+    L.push("Importe a pagar    : " + fmt(priceOf(n)));
+  }else{
+    L.push("Consejos solicitados: " + list.length);
+    L.push("");
+    list.forEach(n => {
+      const tier = tierOf(n), a = asksOf(n);
+      L.push("  " + pad2(n) + "  " + CATS[MAP[n]].name.padEnd(17) +
+             fmt(priceOf(n)).padStart(8) +
+             (tier ? "   " + tier.name : "") +
+             (a ? "   (" + a + (a === 1 ? " pregunta incluida)" : " preguntas incluidas)") : ""));
+    });
+    L.push("");
+    L.push("  IMPORTE TOTAL A PAGAR : " + fmt(sum(list)));
+    const q = asksTotal(list);
+    if(q) L.push("  PREGUNTAS INCLUIDAS   : " + q);
+  }
+  L.push("");
+  L.push(RULE);
+  L.push("1. DATOS DEL PAGO" + (one ? "" : "  (un solo pago por el total)"));
+  L.push(RULE);
+  L.push("Direccion de destino que has usado (marca una):");
+  L.push("  [ ] EVM : " + CONFIG.EVM);
+  L.push("  [ ] BTC : " + CONFIG.BTC);
+  L.push("");
+  L.push("Moneda o token enviado  : ");
+  L.push("Red utilizada           : ");
+  L.push("Importe exacto enviado  : ");
+  L.push("Fecha y hora del envio  : ");
+  L.push("");
+  L.push(RULE);
+  L.push("2. ORIGEN DEL PAGO (marca una)");
+  L.push(RULE);
+  L.push("  [ ] He pagado desde MI PROPIA direccion");
+  L.push("      Direccion de origen     : ");
+  L.push("      Hash de la transaccion  : ");
+  L.push("");
+  L.push("  [ ] He pagado desde un EXCHANGE (CEX)");
+  L.push("      Nombre del exchange          : ");
+  L.push("      ID o referencia de retirada  : ");
+  L.push("      Hash en la red, si lo tienes : ");
+  L.push("");
+  L.push(RULE);
+  L.push("3. RESPUESTA");
+  L.push(RULE);
+  L.push("Responder a este mismo correo : SI");
+  L.push("Otro correo, si lo prefieres  : ");
+  L.push("");
+
+  const conPreg = list.filter(n => asksOf(n) > 0);
+  if(conPreg.length){
+    const q = asksTotal(list);
+    L.push(RULE);
+    L.push("4. REDACTAR PREGUNTA  (" + q + (q === 1 ? " incluida" : " incluidas") + ", sin coste)");
+    L.push(RULE);
+    conPreg.forEach(n => {
+      const a = asksOf(n);
+      L.push("Consejo " + pad2(n) + " · " + CATS[MAP[n]].name +
+             "  (" + a + (a === 1 ? " incluida)" : " incluidas)"));
+      for(let k = 1; k <= a; k++){ L.push("  Pregunta " + k + ":"); L.push("    "); }
+      L.push("");
+    });
+    L.push(RULE);
+    L.push("");
+  }
+  L.push("Gracias. Respuesta y clave" + (one ? "" : "s") +
+         " de desbloqueo en un plazo maximo de 24 horas.");
+  L.push("");
+  return L.join("\n");
+}
+
+function mailtoFor(list){
+  return "mailto:" + CONFIG.EMAIL +
+         "?subject=" + encodeURIComponent(subjectFor(list)) +
+         "&body="    + encodeURIComponent(bodyFor(list));
+}
+
+let currentList = [2];
+
+function openSheet(list){
+  list = list.filter(n => n >= 2 && n <= CONFIG.TOTAL && !has(n));
+  if(!list.length){ toast("No queda nada por pedir."); return; }
+  currentList = list;
+
+  const one  = list.length === 1;
+  const q    = asksTotal(list);
+  const slist = document.getElementById("slist");
+
+  if(one){
+    const n = list[0], tier = tierOf(n);
+    document.getElementById("sCat").textContent =
+      "Consejo " + pad2(n) + (tier ? " · " + tier.name : "");
+    document.getElementById("sTitle").textContent  = CATS[MAP[n]].name;
+    document.getElementById("sAmount").textContent = fmt(priceOf(n));
+    document.getElementById("sNote").textContent =
+      "Aquí no se procesa nada. Envías el importe a una de las dos direcciones y me lo " +
+      "comunicas por correo. El botón de abajo te abre el mensaje con el destinatario, " +
+      "el asunto y todos los campos ya preparados.";
+    slist.classList.remove("on");
+    slist.innerHTML = "";
+  }else{
+    document.getElementById("sCat").textContent = "Pedido múltiple";
+    document.getElementById("sTitle").textContent = list.length + " consejos";
+    document.getElementById("sAmount").textContent = fmt(sum(list));
+    document.getElementById("sNote").textContent =
+      "Un solo pago por el importe total y un solo correo. Te respondo con los " +
+      list.length + " consejos y sus " + list.length + " claves de desbloqueo en el mismo mensaje.";
+    slist.classList.add("on");
+    slist.innerHTML = list.map(n => {
+      const tier = tierOf(n), a = asksOf(n);
+      return '<div class="r">' +
+        '<span class="n">' + pad2(n) + '</span>' +
+        '<span class="c">' + CATS[MAP[n]].name + (tier ? ' · ' + tier.name : '') +
+          (a ? ' <span class="qq">+' + a + ' ?</span>' : '') + '</span>' +
+        '<span class="p">' + fmt(priceOf(n)) + '</span>' +
+      '</div>';
+    }).join("") +
+    '<div class="tot"><span>Total' + (q ? " · " + q + (q === 1 ? " pregunta" : " preguntas") : "") +
+    '</span><b>' + fmt(sum(list)) + '</b></div>';
+  }
+
+  document.getElementById("qbox").classList.toggle("on", q > 0);
+  if(q){
+    document.getElementById("qtext").innerHTML = one
+      ? "Este consejo incluye <b>" +
+        (q === 1 ? "una pregunta gratuita" : q === 2 ? "dos preguntas gratuitas" : "tres preguntas gratuitas") +
+        "</b>. En el correo encontrarás el apartado <b>REDACTAR PREGUNTA</b> con " +
+        (q === 1 ? "un hueco" : q + " huecos") + " ya preparados."
+      : "Este pedido incluye <b>" + q + (q === 1 ? " pregunta gratuita" : " preguntas gratuitas") +
+        "</b>. En el correo van agrupadas por consejo, con un hueco para cada una.";
+  }
+
+  /* pasos adaptados */
+  const steps = [
+    one ? "Envía el importe exacto a una de las dos direcciones."
+        : "Envía <b>" + fmt(sum(list)) + "</b> en un solo pago a una de las dos direcciones.",
+    "Pulsa <b>Abrir correo</b>: se rellenan solos el destinatario, el asunto y " +
+      (one ? "el consejo elegido." : "la lista de los " + list.length + " consejos."),
+    "Completa los campos del pago: red, moneda, importe, fecha y <b>hash</b>. Indica si has " +
+      "pagado desde tu propia dirección o desde un <b>exchange</b>."
+  ];
+  if(q) steps.push("Escribe tus preguntas en el apartado <b>REDACTAR PREGUNTA</b>" +
+                   (one ? "." : ", agrupadas por consejo."));
+  steps.push(one
+    ? "Recibes el consejo íntegro y tu <b>clave de desbloqueo</b> en un plazo máximo de 24 horas."
+    : "Recibes los " + list.length + " consejos y sus <b>claves de desbloqueo</b> en un plazo máximo de 24 horas.");
+  document.getElementById("steps").innerHTML = steps.map(s => "<li>" + s + "</li>").join("");
+
+  document.getElementById("haveKey").classList.toggle("hide", !one);
+  document.getElementById("mailto").href = mailtoFor(list);
+  veil.classList.add("on");
+}
+function closeSheet(){ veil.classList.remove("on"); }
+
+document.getElementById("close").addEventListener("click", closeSheet);
+document.getElementById("haveKey").addEventListener("click", () => {
+  const n = currentList[0]; closeSheet(); setTimeout(() => openCode(n), 260);
+});
+veil.addEventListener("click", e => { if(e.target === veil) closeSheet(); });
+addEventListener("keydown", e => {
+  if(e.key === "Escape"){ closeSheet(); closeCode(); certveil.classList.remove("on"); }
+});
+
+document.getElementById("mailto").addEventListener("click", () =>
+  toast("Si no se abre tu correo, usa Copiar mensaje."));
+
+document.getElementById("copyMail").addEventListener("click", () => {
+  const txt = "Para: " + CONFIG.EMAIL + "\n" +
+              "Asunto: " + subjectFor(currentList) + "\n\n" + bodyFor(currentList);
+  navigator.clipboard.writeText(txt)
+    .then(() => toast("Mensaje copiado, pégalo en tu correo."))
+    .catch(() => toast("No se pudo copiar."));
+});
+
+document.querySelectorAll("[data-copy]").forEach(b => {
+  b.addEventListener("click", () => {
+    const v = document.getElementById(b.dataset.copy).textContent;
+    navigator.clipboard.writeText(v)
+      .then(() => toast("Dirección copiada, verifícala antes de enviar."))
+      .catch(() => toast("No se pudo copiar."));
+  });
+});
+
+refreshBar();
+
+/* ══════════════════════════════════════════════════════
+   HERRAMIENTA · frase de contraseña local
+   ══════════════════════════════════════════════════════ */
+const WORDS = ("abeja abril acero agua aguja ala alba alga alma ambar ancla anillo arbol arena arpa asta "+
+"atomo aula aurora ave avena azul bahia balsa banco barco barro base bosque brisa bronce buho "+
+"cabo cable cactus caja cala calma campo canal cardo carbon casa cauce cedro celda cero cielo "+
+"cima cinta circo citara clavo cobre coche codo cofre cola colina coma copa coral corcho corona "+
+"costa cresta cristal cruz cuadro cuerda cueva cumbre cuna dado dama dardo dedo delta diente disco "+
+"duna eco eje espada espiga estrella faro fibra fiera flecha flor foco fondo fresa fuego fuente "+
+"fuerza gala gancho garra gema globo goma grano gris gruta guante halcon harina hebra helecho hierro "+
+"higo hilo hoja honda horno huerto hueso humo iman isla jade jarra joya juego junco kilo "+
+"lago lampara lanza lapiz larva laurel lazo leche lecho lena lente leon lima limo lino lirio "+
+"loma lomo losa lote lucero luna lupa luz madera malla mancha manto mapa marca marea marfil "+
+"mesa metal miel mina mirlo mito monte morral mosaico muelle muro musgo nabo nacar nave nervio "+
+"nido nieve nogal nube nudo nuez ola olivo olmo onda orilla oro ortiga oso ostra pacto "+
+"palma panal papel pardo pauta pecho perla pesca petalo pez pico piedra pino pinza pista placa "+
+"plata playa pluma polen polvo pomo portal pozo prado presa proa pulso puente puerto pulpo puma "+
+"quilla ramo raiz rama rayo red reja remo resina riel rio risco roble roca rocio rombo "+
+"rosa rueda ruta sable sal salto sauce seda selva senda seta silla sombra sonda surco tabla").split(" ");
+
+const BITS_PER = Math.log2(WORDS.length);
+
+function pickIndex(){
+  const max = Math.floor(0xFFFFFFFF / WORDS.length) * WORDS.length;
+  const b = new Uint32Array(1);
+  do { crypto.getRandomValues(b); } while(b[0] >= max);
+  return b[0] % WORDS.length;
+}
+
+const lenEl = document.getElementById("len");
+const bitsEl = document.getElementById("bits");
+const phraseEl = document.getElementById("phrase");
+let current = "";
+
+function updateBits(){
+  const n = +lenEl.value;
+  bitsEl.innerHTML = "<b>" + n + "</b> palabras · <b>" + Math.floor(n * BITS_PER) + "</b> bits";
+}
+function generate(){
+  const n = +lenEl.value;
+  current = Array.from({length:n}, () => WORDS[pickIndex()]).join(" ");
+  phraseEl.classList.remove("on");
+  setTimeout(() => { phraseEl.textContent = current; phraseEl.classList.add("on"); }, 130);
+}
+lenEl.addEventListener("input", updateBits);
+document.getElementById("gen").addEventListener("click", generate);
+document.getElementById("copy").addEventListener("click", () => {
+  if(!current) return toast("Genera una frase primero.");
+  navigator.clipboard.writeText(current)
+    .then(() => toast("Copiada, pégala y vacía el portapapeles después."))
+    .catch(() => toast("No se pudo copiar."));
+});
+updateBits();
+
+/* ══════════════════════════════════════════════════════
+   AVISOS
+   ══════════════════════════════════════════════════════ */
+let toastT;
+function toast(msg, ok){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.toggle("ok", !!ok);
+  t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3600);
+}
+</script>
+</body>
+</html>
